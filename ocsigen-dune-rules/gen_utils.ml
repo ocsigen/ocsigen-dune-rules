@@ -53,6 +53,9 @@ let make_libraries ~server ~client ~both ~eliom =
     lib_client = client_default_libs @ client @ both @ eliom ".client";
   }
 
+(** [driver_args args] is [args] after a [--], or nothing if [args] is empty. *)
+let driver_args = function [] -> [] | args -> "--" :: args
+
 let make_preprocess ~server ~client ~both ~no_rpc_raw =
   let rpc_raw_flag = if no_rpc_raw then [] else [ "--rpc-raw" ] in
   (* Split at the [--] argument. *)
@@ -61,17 +64,20 @@ let make_preprocess ~server ~client ~both ~no_rpc_raw =
     | "--" :: args -> (List.rev acc, args)
     | lib :: tl -> split_pps_args (lib :: acc) tl
   in
+  let server_libs, server_args = split_pps_args [] server in
   let client_libs, client_args = split_pps_args [] client in
   let both_libs, both_args = split_pps_args [] both in
   exit_if
-    (check_duplicated "server preprocess" server_default_pps server
+    (check_duplicated "server preprocess" server_default_pps server_libs
     ||| check_duplicated "server preprocess (use --client-preprocess)"
-          server_default_pps both
-    ||| check_duplicated "client preprocess" client_default_pps client
+          server_default_pps both_libs
+    ||| check_duplicated "client preprocess" client_default_pps client_libs
     ||| check_duplicated "client preprocess (use --server-preprocess)"
-          client_default_pps both);
+          client_default_pps both_libs);
   {
-    pps_server = server_default_pps @ rpc_raw_flag @ server @ both;
+    pps_server =
+      server_default_pps @ rpc_raw_flag @ server_libs @ both_libs
+      @ driver_args (server_args @ both_args);
     pps_client_libs = client_default_pps @ client_libs @ both_libs;
     pps_client_args = rpc_raw_flag @ client_args @ both_args;
   }
@@ -97,8 +103,7 @@ let ppx_client_stanza preprocess =
 (** Stanzas building the client modules: the PPX driver and the rule generating
     the [dune.client] file, which contains a rule per module. *)
 let gen_client_modules_stanzas ~name ~wrapped preprocess =
-  let ppx_args =
-    match preprocess.pps_client_args with [] -> [] | args -> "--" :: args
+  let ppx_args = driver_args preprocess.pps_client_args
   and wrapped_args =
     (* gen-client-modules needs to construct wrapped names and to locate the
        server library objects. *)

@@ -1,6 +1,6 @@
-; To try this example application:
-;   cp -rT test/app.t test_app
-;   dune build --no-buffer @run_app
+; This application tests the generated rules: run.t checks that it builds.
+; It does not start a server: my_app is a library, so the run_app alias
+; below fails. To create an application that runs, see the README.
 
 (rule
  (target
