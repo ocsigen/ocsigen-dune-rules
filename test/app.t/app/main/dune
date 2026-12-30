@@ -1,0 +1,10 @@
+(executable
+ (public_name my_app)
+ (name main)
+ (package my_app)
+ (libraries
+  eliom.server
+  ocsigenserver
+  ocsigenserver.ext.staticmod
+  ocsipersist-sqlite
+  my_app))

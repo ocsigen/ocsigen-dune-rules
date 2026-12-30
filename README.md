@@ -30,7 +30,17 @@ ocsigen-dune-rules gen-application my_app \
 ```
 
 See [`test/app.t`](https://github.com/ocsigen/ocsigen-dune-rules/tree/main/test/app.t)
-for a full example of a library and an application.
+for a full example of a library and an application. To run it from a
+clone of this repository:
+
+```sh
+opam install . --deps-only --with-test
+cp -r test/app.t test_app && rm test_app/run.t
+dune build --no-buffer @run_app
+```
+
+Then open <http://localhost:8080/>. `app/main/` is the executable that
+links the server library with Ocsigen Server.
 
 To update the generated rules later, modify the `ocsigen-dune-rules`
 command at the top of the generated `dune` file and run

@@ -1,6 +1,7 @@
-; To try this example application:
-;   cp -rT test/app.t test_app
+; To try this example application, from the root of the repository:
+;   cp -r test/app.t test_app && rm test_app/run.t
 ;   dune build --no-buffer @run_app
+; then open http://localhost:8080/
 
 (rule
  (target
@@ -17,6 +18,9 @@
 
 (rule
  (alias run_app)
- (deps dist)
+ ; Start the server again even if it stopped normally
+ (deps
+  dist
+  (universe))
  (action
   (run my_app)))
