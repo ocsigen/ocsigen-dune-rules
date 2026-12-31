@@ -5,7 +5,7 @@
    ocsigen-dune-rules
    gen-application
    --server-libraries
-   ocsipersist-sqlite,ocsigenserver.ext.staticmod
+   ocsipersist-sqlite
    --eliom-libraries
    my_lib
    my_app
@@ -38,11 +38,7 @@
    ocsigen-ppx-rpc
    js_of_ocaml-ppx_deriving_json
    --rpc-raw))
- (libraries
-  eliom.server
-  ocsipersist-sqlite
-  ocsigenserver.ext.staticmod
-  my_lib.server))
+ (libraries eliom.server ocsipersist-sqlite my_lib.server))
 
 (subdir
  client

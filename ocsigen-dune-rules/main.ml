@@ -121,8 +121,8 @@ module Gen_library = struct
 
   let opt_public_name =
     let doc =
-      "Specify the (public_name) field of the libraries. By default, the \
-       library name is used. Will be suffixed with .client and .server."
+      "Specify the (public_name) field of the libraries, which are named \
+       $(docv).server and $(docv).client. By default, $(b,NAME) is used."
     in
     Arg.(
       value
@@ -139,10 +139,7 @@ module Gen_library = struct
         const Gen_library.run $ opt_public_name $ opt_wrapped $ opt_dune
         $ libraries_term $ preprocess_term $ arg_name)
     in
-    let doc =
-      "Generate Dune stanzas for a client/server Eliom library. The libraries \
-       are named $(b,NAME).client and $(b,NAME).server."
-    in
+    let doc = "Generate Dune stanzas for a client/server Eliom library." in
     let info = Cmd.info "gen-library" ~doc in
     Cmd.v info term
 end
@@ -154,9 +151,9 @@ module Gen_application = struct
 
   let opt_name =
     let doc =
-      "Specify the main module and the name of the compiled executables. This \
-       corresponds to the (name) field of the (executable) stanzas. By \
-       default, the application name is used."
+      "Specify the main module, $(docv).eliom, which must exist. This is the \
+       (name) field of the server (library) and of the client (executable). By \
+       default, $(b,NAME) is used."
     in
     Arg.(value & opt (some string) None & info ~doc ~docv:"MODULE" [ "name" ])
 
@@ -170,12 +167,19 @@ module Gen_application = struct
         const Gen_application.run $ opt_name $ libraries_term $ preprocess_term
         $ opt_wasm $ opt_dune $ arg_name)
     in
-    let doc =
-      "Generate Dune stanzas for an Eliom application. The server side is \
-       compiled to $(b,NAME).exe and the client side to \
-       client/$(b,NAME).bc.js."
+    let doc = "Generate Dune stanzas for an Eliom application." in
+    let man =
+      [
+        `S Manpage.s_description;
+        `P
+          "The server side is a library with public name $(b,NAME), to link \
+           into an executable or to load with ocsigenserver. The client side \
+           is compiled to client/$(b,MODULE).bc.js, where $(b,MODULE) is the \
+           value of $(b,--name) ($(b,NAME) by default). With $(b,--wasm), it \
+           is also compiled to client/$(b,MODULE).bc.wasm.js.";
+      ]
     in
-    let info = Cmd.info "gen-application" ~doc in
+    let info = Cmd.info "gen-application" ~doc ~man in
     Cmd.v info term
 end
 
