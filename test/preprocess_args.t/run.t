@@ -45,3 +45,17 @@ Arguments passed to PPXes are handled specifically.
 
   $ ocsigen-dune-rules gen-library --wrapped false --server-preprocess ocsigen-i18n,--,--default-module,I18n my_lib | grep gen-client-modules
      (run ocsigen-dune-rules gen-client-modules . -- --rpc-raw))))
+
+Arguments given to one side come after the PPXs of both sides.
+
+  $ ocsigen-dune-rules gen-library --wrapped false --server-preprocess foo,--,--bar --preprocess lwt_ppx my_lib | grep -A 9 '[(]preprocess'
+   (preprocess
+    (pps
+     eliom.ppx.server
+     ocsigen-ppx-rpc
+     js_of_ocaml-ppx_deriving_json
+     --rpc-raw
+     foo
+     lwt_ppx
+     --
+     --bar))
